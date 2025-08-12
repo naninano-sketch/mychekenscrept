@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chicken Vip | Elite_betting</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* New Aesthetic Theme Colors */
+            --bg-light: #0e0e0e; /* Very light background */
+            --bg-medium: #e0e6ed; /* Slightly darker for contrast */
+            --card-bg: #f4f4f4; /* White cards */
+            --card-border: #d4dde6; /* Subtle card border */
+            --text-dark: #334e68; /* Dark grey for primary text */
+            --text-medium: #627d98; /* Medium grey for secondary text */
+            --text-light: #9fb3c8; /* Light grey for subtle text */
+            
+            /* Item Colors - vibrant but soft */
+            --color-chicken: #0b6a0f; /* Green for chicken */
+            --color-bone: #e16919; /* Red for bone */
+            --color-accent: #1c86d8; /* Blue accent for titles/highlights */
+
+            /* Shadows and Radii */
+            --shadow-light: rgba(0, 0, 0, 0.05);
+            --shadow-medium: rgba(0, 0, 0, 0.1);
+            --border-radius: 12px;
+            --grid-gap: 15px;
+            --transition-speed: 0.4s;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            overflow: auto;
+            padding: 20px;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 10px 30px var(--shadow-medium);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        #header h1 {
+            text-align: center;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        #header h1 span {
+            color: var(--color-accent);
+            font-weight: 800;
+        }
+
+        .info-panel {
+            display: flex;
+            justify-content: space-around;
+            background: var(--bg-medium);
+            padding: 20px 15px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: inset 0 2px 5px var(--shadow-light);
+        }
+        
+        .stat-item h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .stat-item p {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.85rem;
+            color: var(--text-medium);
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+        
+        #chicken-count { 
+            color: var(--color-chicken); 
+        }
+        #bone-count { 
+            color: var(--color-bone); 
+        }
+
+        #bone-positions-container {
+            text-align: center;
+            background: var(--bg-medium);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: inset 0 2px 5px var(--shadow-light);
+        }
+        
+        #bone-positions-container p {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.95rem;
+            color: var(--text-medium);
+            font-weight: 600;
+        }
+
+        #bone-positions-list {
+            color: var(--color-bone);
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        #grid-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--grid-gap);
+            perspective: 1000px;
+            margin-top: 15px;
+            padding: 5px;
+        }
+        
+        .card {
+            aspect-ratio: 1 / 1;
+            transform-style: preserve-3d;
+            transition: transform var(--transition-speed) cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Bounce effect */
+            cursor: default;
+            position: relative;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 10px var(--shadow-light);
+            border: 1px solid var(--card-border);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, var(--card-bg), var(--bg-medium));
+        }
+
+        .card-back {
+            background: var(--bg-medium);
+            transform: rotateY(180deg);
+        }
+
+        .card-face img {
+            width: 70%;
+            height: 70%;
+            object-fit: contain;
+            animation: revealItem 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards; /* Smooth and slight bounce */
+        }
+
+        @keyframes revealItem {
+            0% { opacity: 0; transform: scale(0.6) translateY(10px); }
+            80% { opacity: 1; transform: scale(1.05) translateY(-5px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+
+        #no-data-message {
+            text-align: center;
+            padding: 50px 20px;
+            background: var(--bg-medium);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--card-border);
+            box-shadow: inset 0 2px 5px var(--shadow-light);
+            animation: fadeIn 0.8s ease-out;
+        }
+        #no-data-message h2 {
+            font-size: 1.6rem;
+            color: var(--color-bone);
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        #no-data-message p {
+            color: var(--text-medium);
+            font-size: 1rem;
+        }
+
+        #instagram-promo {
+            text-align: center;
+            padding: 15px;
+            background: var(--bg-medium);
+            border-radius: var(--border-radius);
+            margin-top: 10px;
+            box-shadow: inset 0 2px 5px var(--shadow-light);
+        }
+
+        #instagram-promo p {
+            font-size: 0.9rem;
+            color: var(--text-medium);
+            margin-bottom: 5px;
+        }
+
+        #instagram-promo a {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            color: var(--color-accent);
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+        }
+
+        #instagram-promo a:hover {
+            color: #1976D2; /* A slightly darker blue on hover */
+            text-decoration: underline;
+        }
+        
+        @media (max-width: 768px) {
+            #app-container { padding: 25px; gap: 15px; }
+            #header h1 { font-size: 2rem; }
+            .stat-item h2 { font-size: 1.6rem; }
+            #instagram-promo a { font-size: 1rem; }
+        }
+
+        @media (max-width: 500px) {
+            #app-container { padding: 15px; gap: 10px; }
+            #header h1 { font-size: 1.7rem; }
+            .info-panel { flex-direction: column; gap: 10px; padding: 12px; }
+            .stat-item h2 { font-size: 1.4rem; }
+            .stat-item p { font-size: 0.75rem; }
+            #bone-positions-container { padding: 10px; }
+            #bone-positions-container p { font-size: 0.85rem; }
+            #grid-container { gap: 10px; }
+            #no-data-message { padding: 30px 15px; }
+            #no-data-message h2 { font-size: 1.4rem; }
+            #no-data-message p { font-size: 0.9rem; }
+            #instagram-promo p { font-size: 0.8rem; }
+            #instagram-promo a { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header id="header">
+            <h1>Chicken <span>VIP</span></h1>
+            <div style="text-align: center;">
+            <img style="width: 90px; height: 90px;" src="https://i.postimg.cc/8kmfkt1t/5805626862054001435.jpg" alt="Chicken Icon" />
+        </header>
+
+        <div id="prediction-info" class="info-panel">
+            <div class="stat-item">
+                <h2 id="chicken-count">0</h2>
+                <p>Hidden Chickens</p>
+            </div>
+            <div class="stat-item">
+                <h2 id="bone-count">0</h2>
+                <p>Hidden Bones</p>
+            </div>
+        </div>
+
+        <div id="bone-positions-container">
+             <p>Bone Positions: <span id="bone-positions-list"></span></p>
+        </div>
+
+        <div id="grid-container">
+             </div>
+
+        <div id="no-data-message" class="hidden">
+            <h2>No Prediction Found</h2>
+            <p>Please generate a prediction from the main page first.</p>
+        </div>
+
+        <div id="instagram-promo" class="hidden">
+            <p>Follow us on Instagram for more!</p>
+            <a href="@sonathdz" target="_blank" rel="noopener noreferrer">@sonathdz</a>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const GRID_SIZE = 25;
+        // This LAYOUT_STORAGE_KEY must match the one used in your main game script
+        const LAYOUT_STORAGE_KEY = 'dishLayout'; 
+        const REVEAL_DELAY = 200; // Delay before starting grid reveal
+        const CARD_FLIP_INTERVAL = 40; // Interval between each card's flip animation
+
+        // Image URLs (ensure these are valid and accessible)
+        const DISH_IMAGE_URL = "https://games.upgaming.com/games/chicken/assets/images/13988fb6a7e0e3014c4ad1eec532b67a.png";
+        const CHICKEN_IMAGE_URL = "https://games.upgaming.com/games/chicken/assets/images/96ccc4ff0a946be704b8dd1e5c18483d.png";
+        const BONE_IMAGE_URL = "https://games.upgaming.com/games/chicken/assets/images/4a74ff17d15928a03c03cb50c106b29c.png";
+
+        // Get DOM elements
+        const predictionInfoEl = document.getElementById('prediction-info');
+        const bonePositionsContainerEl = document.getElementById('bone-positions-container');
+        const gridContainer = document.getElementById('grid-container');
+        const noDataMessageEl = document.getElementById('no-data-message');
+        const instagramPromoEl = document.getElementById('instagram-promo'); 
+        
+        const chickenCountEl = document.getElementById('chicken-count');
+        const boneCountEl = document.getElementById('bone-count');
+        const bonePositionsListEl = document.getElementById('bone-positions-list');
+
+        /**
+         * Retrieves the dish layout from localStorage.
+         * This directly gets the array saved by the main game script.
+         * @returns {Array|null} The parsed layout array or null if no valid data is found.
+         */
+        function getLayoutFromStorage() {
+            const savedLayout = localStorage.getItem(LAYOUT_STORAGE_KEY);
+            if (savedLayout) {
+                try {
+                    const parsedLayout = JSON.parse(savedLayout);
+                    // Validate if it's an array and has the correct size
+                    if (Array.isArray(parsedLayout) && parsedLayout.length === GRID_SIZE) {
+                        return parsedLayout;
+                    }
+                } catch (e) {
+                    console.error("Error parsing stored layout:", e);
+                    // Data in storage is corrupted, treat as no data
+                    return null;
+                }
+            }
+            return null; // No data found
+        }
+
+        /**
+         * Updates the displayed chicken and bone counts, and bone positions.
+         * @param {Array} layout - The array representing the dish layout.
+         */
+        function updateUIData(layout) {
+            const chickens = layout.filter(item => item === 'chicken').length;
+            const bones = GRID_SIZE - chickens; 
+
+            chickenCountEl.textContent = chickens;
+            boneCountEl.textContent = bones;
+
+            const bonePositions = [];
+            layout.forEach((item, index) => {
+                if (item === 'bone') {
+                    // Add 1 to index to make it 1-based for display, matching game logic
+                    bonePositions.push(index + 1); 
+                }
+            });
+            // Display 'None!' if no bones are present
+            bonePositionsListEl.textContent = bonePositions.length > 0 ? bonePositions.join(', ') : 'None!'; 
+        }
+
+        /**
+         * Creates and appends the grid cards to the grid container based on the layout.
+         * This function ensures that the bones and chickens are placed exactly as defined in the 'layout' array.
+         * @param {Array} layout - The array representing the dish layout (e.g., ['chicken', 'bone', 'chicken', ...]).
+         */
+        function createGrid(layout) {
+            gridContainer.innerHTML = ''; // Clear any existing cards
+            for (let i = 0; i < GRID_SIZE; i++) {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                
+                // Determine the image based on the layout item for this position
+                const itemType = layout[i]; // 'chicken' or 'bone'
+                const backImageSrc = (itemType === 'chicken') ? CHICKEN_IMAGE_URL : BONE_IMAGE_URL;
+                const backImageAlt = itemType;
+
+                card.innerHTML = `
+                    <div class="card-face card-front">
+                        <img src="${DISH_IMAGE_URL}" alt="Dish">
+                    </div>
+                    <div class="card-face card-back">
+                        <img src="${backImageSrc}" alt="${backImageAlt}">
+                    </div>
+                `;
+                gridContainer.appendChild(card);
+            }
+        }
+
+        /**
+         * Initiates the flip animation for all cards in the grid.
+         */
+        function revealGrid() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, i) => {
+                setTimeout(() => {
+                    card.classList.add('is-flipped');
+                }, i * CARD_FLIP_INTERVAL); // Staggered animation
+            });
+        }
+        
+        /**
+         * Initializes the page by checking for stored data and rendering accordingly.
+         */
+        function initialize() {
+            const layout = getLayoutFromStorage();
+            
+            if (layout) {
+                // If a layout is found, show the data and grid
+                predictionInfoEl.classList.remove('hidden');
+                bonePositionsContainerEl.classList.remove('hidden');
+                gridContainer.classList.remove('hidden');
+                noDataMessageEl.classList.add('hidden'); // Hide no data message
+                instagramPromoEl.classList.remove('hidden'); // Show Instagram promo
+
+                updateUIData(layout);
+                createGrid(layout); // This is where the bones/chickens are placed based on `layout`
+                setTimeout(revealGrid, REVEAL_DELAY);
+            } else {
+                // If no layout is found, show the "No Data" message
+                predictionInfoEl.classList.add('hidden');
+                bonePositionsContainerEl.classList.add('hidden');
+                gridContainer.classList.add('hidden');
+                noDataMessageEl.classList.remove('hidden'); // Show no data message
+                instagramPromoEl.classList.add('hidden'); // Hide Instagram promo if no data
+            }
+        }
+
+        // Run the initialization function when the DOM is ready
+        initialize();
+    });
+    </script>
+</body>
+</html>
